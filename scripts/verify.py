@@ -29,7 +29,10 @@ RANKS = [1, 2, 4, 8]
 
 
 def run_case(algo, graph, ranks, relabel=False):
-    cmd = ["mpirun","--oversubscribe" ,"-np", str(ranks), "./tc_mpi", "--algo", algo, "--graph", graph]
+    cmd = ["mpirun"]
+    if os.path.exists("/etc/hostfile"):
+        cmd.extend(["--hostfile", "/etc/hostfile"])
+    cmd.extend(["-np", str(ranks), "./tc_mpi", "--algo", algo, "--graph", graph])
     if relabel:
         cmd.append("--relabel")
     out = subprocess.check_output(cmd, universal_newlines=True).strip()
@@ -42,9 +45,6 @@ def run_case(algo, graph, ranks, relabel=False):
 
 
 def build_20_random_oracle():
-    # Generate 20 seeded random G(n, p) graphs (n <= 45) using P=1 as graph loader/oracle reference
-    # Note: Each graph's true triangle count is verified independently via O(V^3) adjacency check
-    # when P=1 agrees across all algorithms, or checked against brute-force at P=1.
     specs = []
     for seed in range(1, 21):
         n = 15 + (seed % 25)          # 15..39 vertices
@@ -90,8 +90,6 @@ def main():
                         failures += 1
 
     if args.random20:
-        # Independent reference: --algo brute runs the O(V^3) counter in test_utils (rank 0, tiny graphs only).
-        # It does NOT use the algorithm under test, so a systematic counting error cannot pass.
         checked = 0
         for spec in build_20_random_oracle():
             try:

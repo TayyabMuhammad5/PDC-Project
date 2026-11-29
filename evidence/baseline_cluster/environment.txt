@@ -1,0 +1,9 @@
+date: Sun Nov 29 06:02:45 UTC 2026
+kernel: Linux 58a084ae09da 6.18.40.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Fri Jul 31 22:12:15 UTC 2026 x86_64 Linux
+cpu model: model name	: Intel(R) Core(TM) i7-7820HQ CPU @ 2.90GHz
+cpus visible (nproc): /bin/sh: nproc: not found
+memory: MemTotal:        8042876 kB | MemAvailable:    6943288 kB
+mpi: MPICH Version:    	3.2 | MPICH Release date:	Wed Nov 11 22:06:48 CST 2015 | MPICH Device:    	ch3:nemesis
+mpirun: HYDRA build details: | Version:                                 3.2
+g++: g++ (Alpine 5.3.0) 5.3.0
+python: Python 3.5.2

@@ -63,7 +63,7 @@ int main(int argc, char** argv) {
                       << " TRIANGLES=" << res.triangles << " WEDGES=" << res.wedges_examined
                       << " BYTES_SENT=" << res.bytes_sent << " MSGS=" << res.messages_sent
                       << " WAIT_S=" << res.mpi_wait_sec << " TIME_S=" << res.total_time_sec
-                      << " PEAK_RSS_KB=" << res.peak_rss_kb << "\n";
+                      << " PEAK_RSS_KB=" << res.peak_rss_kb << " COMM_S=" << res.comm_time_sec << "\n";
         }
     } catch (const std::exception& e) {
         std::cerr << "[rank " << rank << "] ERROR: " << e.what() << "\n";

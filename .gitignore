@@ -17,3 +17,4 @@ tc_mpi
 __pycache__/
 *.pyc
 .DS_Store
+datasets/mem_*.txt

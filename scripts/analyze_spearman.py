@@ -51,10 +51,15 @@ def main():
     obs = {}
     with open(args.csv, "r", newline="") as f:
         for row in csv.DictReader(f):
-            if row["algo"] == args.algo and int(row["ranks"]) == args.ranks:
-                obs[row["dataset"]] = {
-                    "time_s": float(row["median_time_s"]),
-                    "E": int(row["E"]),
+            # accepts both the old column names and the ones written by scripts/benchmark.py
+            procs = row.get("procs", row.get("ranks"))
+            if row["algo"] == args.algo and int(procs) == args.ranks:
+                name = row["dataset"]
+                if name.endswith(".txt"):
+                    name = name[:-4]
+                obs[name] = {
+                    "time_s": float(row.get("median_total_sec", row.get("median_time_s"))),
+                    "E": int(row.get("edges", row.get("E"))),
                 }
 
     common = [d for d in PAPER_TABLE_II if d in obs]
