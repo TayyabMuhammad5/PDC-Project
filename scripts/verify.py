@@ -29,7 +29,7 @@ RANKS = [1, 2, 4, 8]
 
 
 def run_case(algo, graph, ranks, relabel=False):
-    cmd = ["mpirun", "-np", str(ranks), "./tc_mpi", "--algo", algo, "--graph", graph]
+    cmd = ["mpirun","--oversubscribe" ,"-np", str(ranks), "./tc_mpi", "--algo", algo, "--graph", graph]
     if relabel:
         cmd.append("--relabel")
     out = subprocess.check_output(cmd, universal_newlines=True).strip()
