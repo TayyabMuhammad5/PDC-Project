@@ -1,8 +1,11 @@
-time="2026-11-29T11:23:58+05:00" level=warning msg="/home/tayyab/PDC-Project/alpine-mpich/cluster/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-12-01T17:39:10+05:00" level=warning msg="/home/tayyab/PDC-Project/alpine-mpich/cluster/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
 [PASS] GEN:KN:3 algo=tric P=1 relabel=False -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)
 [PASS] GEN:KN:3 algo=tric P=1 relabel=True -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)
+Warning: Permanently added 'cluster-worker-1.cluster_net,172.20.0.3' (ECDSA) to the list of known hosts.
 [PASS] GEN:KN:3 algo=tric P=2 relabel=False -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)
 [PASS] GEN:KN:3 algo=tric P=2 relabel=True -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)
+Warning: Permanently added 'cluster-worker-3.cluster_net,172.20.0.4' (ECDSA) to the list of known hosts.
+Warning: Permanently added 'cluster-worker-2.cluster_net,172.20.0.5' (ECDSA) to the list of known hosts.
 [PASS] GEN:KN:3 algo=tric P=4 relabel=False -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)
 [PASS] GEN:KN:3 algo=tric P=4 relabel=True -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)
 [PASS] GEN:KN:3 algo=tric P=8 relabel=False -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)

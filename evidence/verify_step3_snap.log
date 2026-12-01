@@ -1,3 +1,4 @@
+time="2026-12-01T18:05:54+05:00" level=warning msg="/home/tayyab/PDC-Project/alpine-mpich/cluster/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
 [PASS] GEN:KN:3 algo=step3 P=1 relabel=False -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)
 [PASS] GEN:KN:3 algo=step3 P=1 relabel=True -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)
 [PASS] GEN:KN:3 algo=step3 P=2 relabel=False -> V=3 (exp 3), E=3 (2|E|=6 vs exp 6), T=1 (exp 1)

@@ -2,11 +2,12 @@
 
 ## Hardware & Cluster Environment
 - **Host Hardware:** 4 cores / 8 threads (Intel Core i7-7820HQ @ 2.90 GHz), 8 GB RAM visible to WSL2.
-- **Cluster Topology:** 4-container Alpine Linux MPICH Docker cluster (`master`, `worker-1`, `worker-2`, `worker-3`), 1 rank per container (`P ∈ {1, 2, 4}`).
+- **Cluster Topology:** 4-container Alpine Linux MPICH Docker cluster (`master`, `worker-1`, `worker-2`, `worker-3`), 1 rank per container for benchmarks (`P ∈ {1, 2, 4}`); correctness runs also use `P=8` (2 ranks per container).
 - **Note on `environment.txt`:** Alpine Linux containers do not include GNU coreutils `nproc`, so `environment.txt` logs `nproc: not found`; the verified physical allocation is 4 cores / 8 threads (i7-7820HQ) with 8 GB RAM visible to WSL2.
 
 ## Provenance & Strict Session Separation
-Because background OS/WSL2 load varies across recording sessions, **never compare wall-clock runtimes across different session folders**:
+- **Code Freeze Proof:** Last change to `src/`: `081c280` (`2026-11-29 22:46:10 +0500`). All benchmark CSVs and all 10 verification logs (`--snap` and `--random20`) were executed against this exact compiled `src/` tree; the final documentation and evidence commit is recorded in `COMMIT.txt`.
+- **Session Isolation Rule:** Because background OS/WSL2 load varies across recording sessions, **never compare wall-clock runtimes across different session folders**:
 
 1. **Baseline Fidelity Session (`baseline_single/`, `baseline_cluster/`, `baseline_single.log`, `baseline_cluster.log`):**
    - Initial single-node (`baseline_single`) and 4-container cluster (`baseline_cluster`) runs establishing baseline TriC-lite (`--algo tric`) fidelity and MPI correctness.
@@ -19,14 +20,14 @@ Because background OS/WSL2 load varies across recording sessions, **never compar
    - **Rule:** Compute all buffer-cap (`B_max`) memory bounding and superstep batching comparisons exclusively within `results_mem/`.
 
 ## Verification Logs & Commit Binding
-- **`COMMIT.txt`:** Exact Git commit hash (`git rev-parse HEAD`) tied to the final C++ implementation and verification logs.
-- **SNAP Dataset Verification (`failures=0` across all 8 SNAP graphs):**
+- **`COMMIT.txt`:** Exact Git commit hash (`git rev-parse HEAD`) of the final pushed repository state.
+- **SNAP Dataset Verification (`failures=0` across all 8 SNAP graphs, 96 PASS per algorithm):**
   - `verify_tric_snap.txt`
   - `verify_step1_id_snap.txt`
   - `verify_step1_snap.txt`
   - `verify_step2_snap.log`
   - `verify_step3_snap.log`
-- **Random-20 Oracle Verification (`--random20` at `COMMIT.txt`, `failures=0` across 20 random graphs / 160 runs each):**
+- **Random-20 Oracle Verification (`--random20`, `failures=0` across 20 random graphs / 160 runs each):**
   - `verify_tric_random20.log`
   - `verify_step1_id_random20.log`
   - `verify_step1_random20.log`
