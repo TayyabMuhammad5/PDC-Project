@@ -1,98 +1,86 @@
 # DiTriC: Distributed Triangle Counting in MPI
 
-C++17 / MPI implementation of **DiTriC** (Distributed Triangle Counting) alongside the **TriC-lite** baseline, featuring degree-based vertex relabeling, wedge-grouped target deduplication, prefix trimming, and bounded-memory superstep batching ($B_{\max}$).
+C++17 / MPI implementation of **DiTriC** (Distributed Triangle Counting) alongside the **TriC-lite** baseline (`tric`), featuring degree-based vertex relabeling (`step1`), wedge-grouped target deduplication and prefix trimming (`step2`), and bounded-memory superstep batching (`step3`, $B_{\max}$).
 
 ---
 
-## Repository Structure
+## 1. Dependencies
 
-```text
-.
-├── include/                  # C++17 headers for CSR representation, partitioning, and algorithms
-├── src/
-│   ├── main.cpp              # CLI entry point, MPI setup, timing, and RSS instrumentation
-│   ├── dist_csr.cpp          # 1D vertex-partitioned Distributed CSR construction & degree relabeling
-│   ├── tric_lite.cpp         # Unbounded TriC-lite baseline (`tric`)
-│   ├── ditric.cpp            # Progressive DiTriC implementations (`step1_id`, `step1`, `step2`, `step3`)
-│   └── test_utils.cpp        # Synthetic graph generators (`GEN:KN`, `GEN:STAR`, `GEN:GNP`, `GEN:RMAT`) & brute-force oracle
-├── scripts/
-│   ├── verify.py             # Automated correctness suite against brute-force oracle & SNAP ground truth
-│   ├── benchmark.py          # Multi-trial benchmark harness logging runtime, MPI bytes, and peak RSS
-│   ├── gen_memory_graph.py   # Skewed/hub graph generator helper
-│   └── analyze_spearman.py   # Rank-correlation and scaling analysis script
-├── datasets/                 # SNAP edge-list datasets (gitignored; place `.txt` files here)
-├── evidence/                 # Verified logs, commit binding (`COMMIT.txt`), and benchmark CSVs
-│   ├── README.md             # Session provenance, isolation rules, and artifact index
-│   ├── COMMIT.txt            # Exact Git commit hash (`git rev-parse HEAD`) tied to the final code & logs
-│   ├── baseline_single/      # Initial single-node baseline validation runs
-│   ├── baseline_cluster/     # Initial 4-container cluster baseline fidelity runs
-│   ├── results_main/         # Controlled 3-trial sweep across all 5 algorithms, 8 SNAP graphs, P={1,2,4}
-│   ├── results_mem/          # Targeted memory & `--buf-mb` sweep on `soc-Slashdot0811` & `GEN:RMAT:15:16:42`
-│   └── verify_*              # Complete `--random20` and `--snap` verification logs (`failures=0`)
-└── Makefile                  # Build configuration (`mpicxx -O3 -std=c++17`)
+### Core Build & Runtime
+* **MPI Implementation:** MPICH 4.x (or OpenMPI) with `mpicxx` and `mpirun`
+* **C++ Compiler:** GCC `g++` supporting the **C++17** standard (`-std=c++17`)
+* **Build Tool:** GNU `make`
+* **Container Environment (Optional):** Docker & Docker Compose (tested on a 4-container Alpine Linux MPICH cluster)
+
+### Verification & Benchmarking Harness
+* **Python:** Python 3.8+ (standard library only; no external `pip` packages required for `scripts/verify.py` or `scripts/benchmark.py`)
+
+---
+
+## 2. Compiler & Version
+
+* **Language Standard:** C++17 (`-std=c++17`)
+* **Compiler Wrapper:** `mpicxx` backed by GCC `g++` (Alpine Linux MPICH container environment)
+* **Optimization & Warning Flags:** `-O3 -std=c++17 -Wall -Wextra`
+
+Check your local compiler and MPI versions with:
+```bash
+mpicxx --version
+mpirun --version
 ```
 
 ---
 
-## Algorithms Implemented
+## 3. Compilation Commands
 
-| `--algo` Flag | Description | Key Optimization |
-| :--- | :--- | :--- |
-| `tric` | TriC-lite baseline | Unbounded all-to-all open-wedge exchange |
-| `step1_id` | DiTriC Step 1 (ID order) | Directed acyclic orientation ($u \prec v$ by vertex ID) |
-| `step1` | DiTriC Step 1 (Degree order) | Degree-based vertex relabeling to bound degeneracy and wedge fan-out |
-| `step2` | DiTriC Step 2 | Wedge-grouped target deduplication + prefix trimming (sends each target once per partition) |
-| `step3` | DiTriC Step 3 | Bounded-buffer superstep batching (`--buf-mb`) capping peak memory on hub-skewed graphs |
-
----
-
-## Build Instructions
-
-Compile with an MPI C++17 compiler (tested with MPICH / `mpicxx` on an Alpine MPICH Docker cluster):
+Build the `./tc_mpi` binary from the project root:
 
 ```bash
+# Clean full rebuild
 make -B
+
+# Standard incremental build
+make
+
+# Remove compiled binary
+make clean
 ```
 
-This produces the `./tc_mpi` executable.
+This compiles `src/main.cpp`, `src/dist_csr.cpp`, `src/test_utils.cpp`, `src/tric_lite.cpp`, and `src/ditric.cpp` into `./tc_mpi`.
 
 ---
 
-## CLI Usage
+## 4. Execution Instructions
 
+### Single-Command MPI Execution
 ```bash
 mpirun -np 4 ./tc_mpi --graph datasets/soc-Slashdot0811.txt --algo step3 --buf-mb 4
 ```
 
-### Supported Flags
-* `--graph <path | spec>`: Path to an undirected SNAP edge-list `.txt` file, `MOCK_K4`, or a synthetic generator spec:
-  * `GEN:KN:<N>` (complete graph on $N$ vertices)
-  * `GEN:STAR:<N>` (star graph on $N$ vertices)
-  * `GEN:GNP:<N>:<P>:<SEED>` (Erdős–Rényi random graph)
-  * `GEN:RMAT:<SCALE>:<EDGE_FACTOR>:<SEED>` (power-law / hub-skewed R-MAT graph)
-* `--algo <tric | step1_id | step1 | step2 | step3 | brute>`: Algorithm variant to execute.
-* `--buf-mb <MB>`: Maximum communication buffer size in megabytes for `step3` (default: `4`).
+### Supported CLI Flags
+* `--graph <path | spec>`: Path to an edge-list `.txt` file, `MOCK_K4`, or a built-in synthetic graph generator:
+  * `GEN:KN:<N>` — Complete graph $K_N$
+  * `GEN:STAR:<N>` — Star graph on $N$ vertices
+  * `GEN:GNP:<N>:<P>:<SEED>` — Erdős–Rényi random graph
+  * `GEN:RMAT:<SCALE>:<EDGE_FACTOR>:<SEED>` — Power-law / hub-skewed R-MAT graph
+* `--algo <tric | step1_id | step1 | step2 | step3 | brute>`:
+  * `tric`: TriC-lite baseline (unbounded open-wedge exchange)
+  * `step1_id`: Directed acyclic orientation ($u \prec v$ by original vertex ID)
+  * `step1`: Degree-ordered acyclic orientation ($u \prec v$ by degree, breaking ties by ID)
+  * `step2`: Wedge-grouped target deduplication + prefix trimming
+  * `step3`: Bounded-buffer superstep batching (`--buf-mb`)
+  * `brute`: Sequential $O(V^3)$ brute-force oracle (for small graphs)
+* `--buf-mb <MB>`: Soft communication buffer cap $B_{\max}$ in megabytes for `step3` (default: `4`).
 
----
-
-## Verification
-
-Run the automated verification suite to check exact triangle counts against the $O(V^3)$ brute-force oracle (`--random20`, 160 runs across processor counts and random graphs) and known SNAP dataset ground truths (`--snap`):
-
+### Automated Verification & Benchmarking
 ```bash
-# Verify against brute-force oracle on 20 random graphs
+# Verify against brute-force oracle on 20 random graphs (160 runs across P={1,2,4,8})
 python3 scripts/verify.py --algo step3 --random20
 
-# Verify on SNAP benchmark datasets
+# Verify on all 8 SNAP benchmark datasets
 python3 scripts/verify.py --algo step3 --snap
-```
 
----
-
-## Benchmarking
-
-### 1. Main Scaling & Communication Sweep (`results_main`)
-```bash
+# Run controlled 3-trial benchmark sweep
 python3 scripts/benchmark.py \
   --algos tric step1_id step1 step2 step3 \
   --procs 1 2 4 \
@@ -101,20 +89,56 @@ python3 scripts/benchmark.py \
   --out-dir evidence/results_main
 ```
 
-### 2. Bounded-Memory & Hub-Skew Sweep (`results_mem`)
-```bash
-python3 scripts/benchmark.py \
-  --algos tric step1 step2 step3 \
-  --datasets datasets/soc-Slashdot0811.txt GEN:RMAT:15:16:42 \
-  --procs 1 2 4 \
-  --buf-mb 1 4 16 \
-  --trials 3 \
-  --out-dir evidence/results_mem
+---
+
+## 5. Input Format
+
+Input graph files (`.txt`, placed in `datasets/`) use the standard **SNAP plain-text edge-list format**:
+* **Comments:** Lines beginning with `#` are ignored as metadata/comments.
+* **Edges:** Each non-comment line contains two whitespace-separated integer vertex IDs:
+  ```text
+  # Undirected graph: example
+  # Nodes: 4 Edges: 6
+  0 1
+  0 2
+  0 3
+  1 2
+  1 3
+  2 3
+  ```
+* **Graph Normalization:** The loader treats edges as **undirected and unweighted**, strips self-loops ($u = v$), deduplicates parallel edges, and maps arbitrary non-contiguous vertex IDs into a dense $0 \dots V-1$ Distributed CSR representation.
+
+---
+
+## 6. Expected Output
+
+### `./tc_mpi` Standard Output
+Running `./tc_mpi` prints a structured summary line containing graph dimensions, exact triangle count, kernel wall-clock time, communication volume, barrier share, and peak RSS:
+
+```text
+[RESULT] algo=step3 P=4 V=77360 E=469180 T=551724 kernel_ms=... comm_bytes=... barrier_share=... max_rss_kb=...
+```
+*(Exact metric values vary by dataset, rank count `P`, and hardware; for `MOCK_K4`, the deterministic output is `V=4`, `E=6`, and `T=4`.)*
+
+### `scripts/verify.py` Standard Output
+When all test cases match ground truth (`MOCK_K4`, random graphs, or SNAP datasets), the verification harness concludes with:
+
+```text
+[PASS] MOCK_K4 algo=step3 P=8 relabel=True -> V=4 (exp 4), E=6 (2|E|=12 vs exp 12), T=4 (exp 4)
+[INFO] random20 vs brute-force oracle: 160 runs checked
+[SUMMARY] failures=0
 ```
 
 ---
 
-## Experimental Environment & Evidence
+## Repository Structure
 
-* **Host Hardware:** 4 cores / 8 threads (Intel Core i7-7820HQ), 8 GB RAM visible to WSL2, running a 4-container Alpine MPICH Docker cluster.
-* **Results & Provenance:** See [`evidence/README.md`](evidence/README.md) for session separation rules, commit binding (`evidence/COMMIT.txt`), verification outputs, and CSV summaries.
+```text
+.
+├── include/        # C++17 headers (Distributed CSR, partitioning, algorithm declarations)
+├── src/            # C++17 / MPI source files (main, dist_csr, tric_lite, ditric, test_utils)
+├── scripts/        # Python verification, benchmarking, and analysis scripts
+├── datasets/       # SNAP edge-list .txt files (gitignored)
+├── evidence/       # Verified logs, commit binding (COMMIT.txt), and benchmark CSVs
+└── Makefile        # Build rules (mpicxx -O3 -std=c++17)
+```
